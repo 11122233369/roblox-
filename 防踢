@@ -1,0 +1,46 @@
+--// 缓存
+
+local getgenv, getnamecallmethod, hookmetamethod, newcclosure, checkcaller, stringlower = getgenv, getnamecallmethod, hookmetamethod, newcclosure, checkcaller, string.lower
+
+--// 加载检查
+
+if getgenv().ED_AntiKick then return end
+
+--// 变量
+
+local Players, StarterGui, OldNamecall = game:GetService("Players"), game:GetService("StarterGui")
+
+--// 全局变量
+
+getgenv().ED_AntiKick = {
+    SendNotifications = true, -- 设置为true以接收所有事件的通知
+    CheckCaller = true -- 设置为true以阻止其他脚本的踢出尝试
+}
+
+--// 主程序
+
+OldNamecall = hookmetamethod(game, "__namecall", newcclosure(function(...)
+    if (getgenv().ED_AntiKick.CheckCaller and not checkcaller() or true) and stringlower(getnamecallmethod()) == "kick" then
+        if getgenv().ED_AntiKick.SendNotifications then
+            StarterGui:SetCore("SendNotification", {
+                Title = "小白",
+                Text = "脚本成功拦截了kick",
+                Icon = "rbxassetid://6238540373",
+                Duration = 1,
+            })
+        end
+
+        return nil
+    end
+
+    return OldNamecall(...)
+end))
+
+if getgenv().ED_AntiKick.SendNotifications then
+    StarterGui:SetCore("SendNotification", {
+        Title = "小白",
+        Text = "反踢脚本已加载！",
+        Icon = "rbxassetid://6238537240",
+        Duration = 2,
+    })
+end
